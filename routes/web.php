@@ -3,6 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\MemberController;  
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -31,6 +32,7 @@ Route::get('/dashboard', function () {
 // Data Buku: seluruh route CRUD, hanya untuk yang sudah login
 Route::middleware(['auth'])->group(function () {
     Route::resource('books', BookController::class);
+    Route::resource('members', MemberController::class);
 });
 
 // Profil pengguna
