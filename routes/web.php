@@ -3,7 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookController;
-use App\Http\Controllers\MemberController;  
+use App\Http\Controllers\MemberController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -31,6 +31,9 @@ Route::get('/dashboard', function () {
 
 // Data Buku: seluruh route CRUD, hanya untuk yang sudah login
 Route::middleware(['auth'])->group(function () {
+    Route::get('books/search', [BookController::class, 'search'])->name('books.search');
+    Route::get('members/search', [MemberController::class, 'search'])->name('members.search');
+    Route::get('members/cek-nis', [MemberController::class, 'cekNis'])->name('members.cek-nis');
     Route::resource('books', BookController::class);
     Route::resource('members', MemberController::class);
 });
@@ -48,4 +51,4 @@ Route::middleware('auth')->group(function () {
 });
 
 // Autentikasi Breeze
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

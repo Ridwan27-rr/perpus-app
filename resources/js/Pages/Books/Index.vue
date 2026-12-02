@@ -1,72 +1,111 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
+import axios from 'axios';
 
 const props = defineProps({
     books: Object,
     search: String,
 });
 
-const keyword = ref(props.search);
+const keyword = ref(props.search ?? '');
+const hasilCari = ref(null);
+const sedangMencari = ref(false);
+const pesanError = ref('');
+let timer = null;
+let permintaan = null;
 
-function cari() {
-    router.get('/books', { search: keyword.value });
+const daftarBuku = computed(() => hasilCari.value ?? props.books.data);
+
+async function ambilHasil() {
+    if (permintaan) permintaan.abort();
+    permintaan = new AbortController();
+    sedangMencari.value = true;
+    pesanError.value = '';
+
+    try {
+        const respons = await axios.get(route('books.search'), {
+            params: { q: keyword.value.trim() },
+            signal: permintaan.signal,
+        });
+        hasilCari.value = respons.data;
+        sedangMencari.value = false;
+    } catch (error) {
+        if (axios.isCancel(error)) return;
+        sedangMencari.value = false;
+        pesanError.value = 'Pencarian gagal. Muat ulang halaman, lalu coba lagi.';
+    }
 }
+
+watch(keyword, (nilai) => {
+    clearTimeout(timer);
+
+    if (nilai.trim() === '') {
+        if (permintaan) permintaan.abort();
+        hasilCari.value = null;
+        sedangMencari.value = false;
+        pesanError.value = '';
+        return;
+    }
+
+    timer = setTimeout(ambilHasil, 300);
+});
 
 function hapus(id) {
     if (confirm('Yakin ingin menghapus buku ini?')) {
-        router.delete(route('books.destroy', id));
+        router.delete(route('books.destroy', id), {
+            onSuccess: () => {
+                if (keyword.value.trim() !== '') ambilHasil();
+            },
+        });
     }
 }
+
+onBeforeUnmount(() => {
+    clearTimeout(timer);
+    if (permintaan) permintaan.abort();
+});
 </script>
 
 <template>
     <AuthenticatedLayout>
-        <div class="p-6">
-            <h1 class="text-2xl font-bold mb-4">Data Buku</h1>
+        <h1>Data Buku</h1>
 
-            <div v-if="$page.props.flash.success" class="bg-green-100 text-green-800 p-3 rounded mb-4">
-                {{ $page.props.flash.success }}
-            </div>
-            <div v-if="$page.props.flash.error" class="bg-red-100 text-red-800 p-3 rounded mb-4">
-                {{ $page.props.flash.error }}
-            </div>
-
-            <Link href="/books/create" class="inline-block bg-indigo-700 text-white px-4 py-2 rounded mb-4">+ Tambah
-                Buku</Link>
-
-            <table class="w-full text-left bg-white shadow">
-                <thead class="bg-gray-200">
-                    <tr>
-                        <th class="px-4 py-3">Kode</th>
-                        <th class="px-4 py-3">Judul</th>
-                        <th class="px-4 py-3">Pengarang</th>
-                        <th class="px-4 py-3">Tahun</th>
-                        <th class="px-4 py-3">Stok</th>
-                        <th class="px-4 py-3">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="book in books.data" :key="book.id" class="border-t">
-                        <td class="px-4 py-3">{{ book.kode_buku }}</td>
-                        <td class="px-4 py-3">{{ book.judul }}</td>
-                        <td class="px-4 py-3">{{ book.pengarang }}</td>
-                        <td class="px-4 py-3">{{ book.tahun ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ book.stok }}</td>
-                        <td class="px-4 py-3 space-x-3">
-                            <Link :href="`/books/${book.id}/edit`" class="text-indigo-700">Edit</Link>
-                            <button @click="hapus(book.id)" class="text-red-600">Hapus</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="flex gap-4 mt-4">
-                <Link v-if="books.prev_page_url" :href="books.prev_page_url">Sebelumnya</Link>
-                <span>Halaman {{ books.current_page }} dari {{ books.last_page }}</span>
-                <Link v-if="books.next_page_url" :href="books.next_page_url">Berikutnya</Link>
-            </div>
+        <div v-if="$page.props.flash.success" style="color: red; margin-bottom: 10px;">
+            {{ $page.props.flash.success }}
         </div>
+
+        <Link href="/books/create">+ Tambah Buku</Link>
+        <input v-model="keyword" type="text" placeholder="Ketik judul atau pengarang...">
+        <span v-if="sedangMencari">Mencari...</span>
+        <p v-if="pesanError">{{ pesanError }}</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Judul</th>
+                    <th>Pengarang</th>
+                    <th>Stok</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="book in daftarBuku" :key="book.id">
+                    <td>{{ book.kode_buku }}</td>
+                    <td>{{ book.judul }}</td>
+                    <td>{{ book.pengarang }}</td>
+                    <td>{{ book.stok }}</td>
+                    <td>
+                        <Link :href="`/books/${book.id}/edit`">Edit</Link>
+                        <button @click="hapus(book.id)">Hapus</button>
+                    </td>
+                </tr>
+                <tr v-if="daftarBuku.length === 0">
+                    <td colspan="5">Tidak ada buku yang ditemukan.</td>
+                </tr>
+            </tbody>
+        </table>
     </AuthenticatedLayout>
 </template>

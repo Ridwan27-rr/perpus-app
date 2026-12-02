@@ -21,6 +21,37 @@ class MemberController extends Controller
         ]);
     }
 
+    public function search(Request $request)
+    {
+        $kataKunci = $request->query('q', '');
+
+        $members = Member::where(function ($query) use ($kataKunci) {
+            $query->where('nama', 'like', "%{$kataKunci}%")
+                ->orWhere('nis_nim', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'nama', 'nis_nim', 'no_hp', 'foto']);
+
+        return response()->json($members);
+    }
+
+    public function cekNis(Request $request)
+    {
+        $nisNim = $request->query('nis_nim', '');
+        $abaikanId = $request->query('abaikan');
+
+        $sudahDipakai = Member::where('nis_nim', $nisNim)
+            ->when($abaikanId, function ($query, $id) {
+                $query->where('id', '!=', $id);
+            })
+            ->exists();
+
+        return response()->json([
+            'tersedia' => ! $sudahDipakai,
+        ]);
+    }
+
     public function create()
     {
         return inertia('Members/Create');
@@ -78,14 +109,14 @@ class MemberController extends Controller
 
         return redirect()->route('members.index')->with('success', 'Anggota berhasil diperbarui');
     }
-   public function destroy(Member $member)
-{
-    if ($member->foto) {
-        Storage::disk('public')->delete($member->foto);
+    public function destroy(Member $member)
+    {
+        if ($member->foto) {
+            Storage::disk('public')->delete($member->foto);
+        }
+
+        $member->delete();
+
+        return redirect()->route('members.index')->with('success', 'Anggota berhasil dihapus');
     }
-
-    $member->delete();
-
-    return redirect()->route('members.index')->with('success', 'Anggota berhasil dihapus');
-}
 }
