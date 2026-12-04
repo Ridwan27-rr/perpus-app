@@ -22,35 +22,43 @@ function submit() {
 
 <template>
     <AuthenticatedLayout>
-        <div class="p-6 max-w-xl">
-            <h1 class="text-2xl font-bold mb-4">Edit Buku</h1>
+        <div class="p-4">
+            <h1 class="text-xl font-bold">Edit Buku</h1>
 
-            <form @submit.prevent="submit" class="bg-white rounded-lg shadow p-6 space-y-2">
-                <label class="block font-medium">Kode Buku</label>
-                <input v-model="form.kode_buku" type="text" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.kode_buku" class="block text-red-600 text-sm">{{ form.errors.kode_buku }}</span>
+            <form @submit.prevent="submit" class="mt-3 space-y-3">
+                <div>
+                    <label class="block">Kode Buku</label>
+                    <input v-model="form.kode_buku" type="text">
+                    <div v-if="form.errors.kode_buku" class="text-red-600">{{ form.errors.kode_buku }}</div>
+                </div>
+                <div>
+                    <label class="block">Judul</label>
+                    <input v-model="form.judul" type="text">
+                    <div v-if="form.errors.judul" class="text-red-600">{{ form.errors.judul }}</div>
+                </div>
+                <div>
+                    <label class="block">Pengarang</label>
+                    <input v-model="form.pengarang" type="text">
+                    <div v-if="form.errors.pengarang" class="text-red-600">{{ form.errors.pengarang }}</div>
+                </div>
+                <div>
+                    <label class="block">Penerbit</label>
+                    <input v-model="form.penerbit" type="text">
+                    <div v-if="form.errors.penerbit" class="text-red-600">{{ form.errors.penerbit }}</div>
+                </div>
+                <div>
+                    <label class="block">Tahun</label>
+                    <input v-model="form.tahun" type="text">
+                    <div v-if="form.errors.tahun" class="text-red-600">{{ form.errors.tahun }}</div>
+                </div>
+                <div>
+                    <label class="block">Stok</label>
+                    <input v-model="form.stok" type="number">
+                    <div v-if="form.errors.stok" class="text-red-600">{{ form.errors.stok }}</div>
+                </div>
 
-                <label class="block font-medium">Judul</label>
-                <input v-model="form.judul" type="text" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.judul" class="block text-red-600 text-sm">{{ form.errors.judul }}</span>
-
-                <label class="block font-medium">Pengarang</label>
-                <input v-model="form.pengarang" type="text" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.pengarang" class="block text-red-600 text-sm">{{ form.errors.pengarang }}</span>
-
-                <label class="block font-medium">Penerbit</label>
-                <input v-model="form.penerbit" type="text" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.penerbit" class="block text-red-600 text-sm">{{ form.errors.penerbit }}</span>
-
-                <label class="block font-medium">Tahun</label>
-                <input v-model="form.tahun" type="text" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.tahun" class="block text-red-600 text-sm">{{ form.errors.tahun }}</span>
-
-                <label class="block font-medium">Stok</label>
-                <input v-model="form.stok" type="number" class="w-full border-gray-300 rounded">
-                <span v-if="form.errors.stok" class="block text-red-600 text-sm">{{ form.errors.stok }}</span>
-
-                <button type="submit" class="bg-indigo-700 text-white px-4 py-2 rounded">Simpan Perubahan</button>
+                <button type="submit" :disabled="form.processing"
+                    class="cursor-pointer rounded bg-blue-600 px-4 py-2 text-white">Simpan Perubahan</button>
             </form>
         </div>
     </AuthenticatedLayout>
