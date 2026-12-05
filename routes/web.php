@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -26,9 +27,9 @@ Route::get('/tentang', [HomeController::class, 'tentang']);
 Route::get('/kontak', [HomeController::class, 'kontak']);
 
 // Dashboard
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 // Data Buku: seluruh route CRUD, hanya untuk yang sudah login
 Route::middleware(['auth'])->group(function () {
@@ -38,6 +39,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('books', BookController::class);
     Route::resource('members', MemberController::class);
     Route::resource('loans', LoanController::class)->only(['index', 'create', 'store']);
+    Route::patch('loans/{loan}/kembalikan', [LoanController::class, 'kembalikan'])
+    ->name('loans.kembalikan');
 });
 
 // Profil pengguna
